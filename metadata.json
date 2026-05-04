@@ -1,0 +1,14 @@
+{
+  "name": "ACELERADOS",
+  "description": "Plataforma educativa para docentes brindando actividades personalizadas para niños con TDAH y TEA.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI-powered activity generation",
+    "Pictogram integration",
+    "Audio TTS for pedagogical support",
+    "Teacher agenda and dashboard",
+    "Admin management panel"
+  ]
+}

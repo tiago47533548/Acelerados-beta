@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "Usuario": {
+      "title": "Usuario",
+      "description": "Perfil del docente o administrador.",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "email": { "type": "string" },
+        "rol": { "type": "string", "enum": ["docente", "admin"] },
+        "escuela": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "activo": { "type": "boolean" }
+      },
+      "required": ["nombre", "email", "rol", "createdAt", "activo"]
+    },
+    "Actividad": {
+      "title": "Actividad",
+      "description": "Actividades pedagógicas generadas por la IA.",
+      "type": "object",
+      "properties": {
+        "docenteId": { "type": "string" },
+        "docenteNombre": { "type": "string" },
+        "estimulos": { "type": "array", "items": { "type": "string" } },
+        "recursos": { "type": "array", "items": { "type": "string" } },
+        "habilidad": { "type": "string" },
+        "actividad1": { "$ref": "#/entities/GeneratedActivityContent" },
+        "actividad2": { "$ref": "#/entities/GeneratedActivityContent" },
+        "guardada": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docenteId", "docenteNombre", "estimulos", "recursos", "habilidad", "actividad1", "actividad2", "guardada", "createdAt"]
+    },
+    "GeneratedActivityContent": {
+      "title": "Contenido de Actividad",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "duracion": { "type": "string" },
+        "agrupamiento": { "type": "string" },
+        "objetivo": { "type": "string" },
+        "materiales": { "type": "array", "items": { "type": "string" } },
+        "preparacion": { "type": "string" },
+        "pasos": { "type": "array", "items": { "$ref": "#/entities/ActivityStep" } },
+        "movimiento": { "type": "string" },
+        "señalAtencion": { "type": "string" },
+        "anticipacion": { "type": "string" },
+        "valoracion": { "type": "string" },
+        "componenteSocial": { "type": "string" },
+        "adaptacion": { "type": "string" },
+        "consejo": { "type": "string" },
+        "textoCompleto": { "type": "string" }
+      }
+    },
+    "ActivityStep": {
+      "type": "object",
+      "properties": {
+        "numero": { "type": "number" },
+        "texto": { "type": "string" },
+        "apoyoVisual": { "type": "string" },
+        "palabraClave": { "type": "string" }
+      }
+    },
+    "AgendaItem": {
+      "title": "Item de Agenda",
+      "type": "object",
+      "properties": {
+        "docenteId": { "type": "string" },
+        "docenteNombre": { "type": "string" },
+        "fecha": { "type": "string", "format": "date-time" },
+        "actividadId": { "type": "string" },
+        "actividadNombre": { "type": "string" },
+        "estimulos": { "type": "array", "items": { "type": "string" } },
+        "habilidad": { "type": "string" },
+        "notas": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docenteId", "fecha", "actividadId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/usuarios/{uid}": {
+      "schema": "Usuario",
+      "description": "Perfiles de usuario."
+    },
+    "/actividades/{id}": {
+      "schema": "Actividad",
+      "description": "Actividades pedagógicas."
+    },
+    "/agenda/{id}": {
+      "schema": "AgendaItem",
+      "description": "Items del calendario."
+    },
+    "/variables_pedagogicas/{doc}": {
+      "schema": "object",
+      "description": "Variables de configuración pedagógica."
+    },
+    "/config/{doc}": {
+      "schema": "object",
+      "description": "Configuración del sistema."
+    }
+  }
+}

@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} { allow read, write: if false; }
+
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isAdmin() { return isSignedIn() && request.auth.token.email == 'admin@acelerados.edu.ar'; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // MODULE 1: Usuarios
+    match /usuarios/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && isValidUsuario(incoming());
+      allow update: if (isOwner(uid) || isAdmin()) && isValidUsuario(incoming());
+      
+      function isValidUsuario(data) {
+        let requiredFields = ['nombre', 'email', 'rol', 'createdAt', 'activo'];
+        let hasAllRequired = data.keys().hasAll(requiredFields);
+        
+        return hasAllRequired &&
+               data.nombre is string && data.nombre.size() > 0 &&
+               data.email is string && data.email.size() > 0 &&
+               data.rol in ['docente', 'admin'] &&
+               data.createdAt is timestamp &&
+               data.activo is bool &&
+               (!('escuela' in data) || (data.escuela is string && data.escuela.size() <= 200));
+      }
+    }
+
+    // MODULE 2: Actividades
+    match /actividades/{id} {
+      allow read: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidActividad(incoming()) && incoming().docenteId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin()) && 
+                    isValidActividad(incoming()) &&
+                    incoming().docenteId == existing().docenteId;
+      allow delete: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin());
+
+      function isValidActividad(data) {
+        return data.docenteId is string &&
+               data.docenteNombre is string &&
+               data.estimulos is list &&
+               data.recursos is list &&
+               data.habilidad is string &&
+               data.guardada is bool &&
+               data.createdAt is timestamp;
+      }
+    }
+
+    // MODULE 3: Agenda
+    match /agenda/{id} {
+      allow read: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidAgendaItem(incoming()) && incoming().docenteId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin()) &&
+                    isValidAgendaItem(incoming()) &&
+                    incoming().docenteId == existing().docenteId;
+      allow delete: if isSignedIn() && (resource.data.docenteId == request.auth.uid || isAdmin());
+
+      function isValidAgendaItem(data) {
+        return data.docenteId is string &&
+               data.fecha is timestamp &&
+               data.actividadId is string &&
+               data.createdAt is timestamp;
+      }
+    }
+
+    // MODULE 4: Pedagogical Variables & Config
+    match /variables_pedagogicas/{doc} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
